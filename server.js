@@ -20,11 +20,14 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Initialize Google Generative AI
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
 app.post('/api/chat', async (req, res) => {
     try {
+        if (!process.env.GEMINI_API_KEY) {
+            return res.status(500).json({ error: 'GEMINI_API_KEY is not set on the server.' });
+        }
+        
+        // Initialize Google Generative AI
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
         const { message, image, systemInstruction } = req.body;
         
         if (!message) {
